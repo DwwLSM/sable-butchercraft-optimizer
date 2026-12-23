@@ -51,7 +51,7 @@ Adding or removing `cpopt` makes **zero** modifications to chunks, blocks, entit
 | `enable_butchercraft_tempt_throttle` | `true` | `boolean` | Enables Mechanism A (`LivingTemptGoal` staggered throttling & narrowed `ClothingTemptGoal` scan). |
 | `tempt_scan_interval_ticks` | `10` | `1..40` | Ticks between negative tempt scans (`10` ticks = `0.5 s`; `1` disables negative throttling). |
 | `enable_sable_entity_getter_fastpath` | `true` | `boolean` | Enables Mechanism B (zero-allocation Sable entity-getter fast path). |
-| `enable_experimental_dim_threading` | `false` | `boolean` | Boot-time gated via `IMixinConfigPlugin` (restart required). Reserved for optional Phase 2 evaluation; when `false`, zero threading mixins, threads, or locks exist. |
+| `enable_experimental_dim_threading` | `false` | `boolean` | Boot-time gated via `IMixinConfigPlugin` (restart required). **Held** after Phase 2 concurrency safety audit (see below); when `false`, zero threading mixins, threads, or locks exist. |
 | `debug_log` | `false` | `boolean` | Enables verbose config load/reload diagnostic logging. |
 
 Config toggles support live hot-reload (except `enable_experimental_dim_threading`, which is strictly boot-time gated).
@@ -64,7 +64,25 @@ Config toggles support live hot-reload (except `enable_experimental_dim_threadin
 
 ## Benchmarks (Public Spark Profiles)
 
-### Controlled A/B Server Benchmark (NeoForge `21.1.268`, JDK `25.0.2`, `6144 MB` G1GC)
+### Full Modpack A/B Verification (NeoForge `21.1.268`, ~170-Mod Create+ Stack)
+**Test setup**: Same-machine controlled A/B comparison on the full ~170-mod Create+ `1.21.1` stack (NeoForge `21.1.268`, Create `6.0.10`, Create Aeronautics `1.3.3`, Sable `2.0.7`, Butchercraft `2.6.5`, Lithium `0.15.4`, identical visual settings and standing position), **2× 60 s** Spark server captures after **≥ 2 min** JIT warm-up.
+
+| Metric | Control (no `cpopt`) | Optimized (`cpopt v0.1.0`) | Delta |
+|---|---|---|---|
+| **Public Spark Profiles (60 s)** | [Run A #1](https://spark.lucko.me/xx67SGuV3y) · [Run A #2](https://spark.lucko.me/naFG7RuwQj) | [Run B #1](https://spark.lucko.me/QjLsYMUMfE) · [Run B #2](https://spark.lucko.me/zzsdw34xIg) | — |
+| **MSPT 1m Mean** | `41.38 ms` | **`38.45 ms`** | **−7.08% (−2.93 ms/tick)** |
+| **MSPT 1m P95** | `64.01 ms` | **`60.48 ms`** | **−5.53% (−3.53 ms/tick)** |
+| **5m TPS** | — | **`19.99996`** | Full 20 TPS |
+| **G1 Old GC count** | — | **`0`** | Zero Old GC |
+| **`LivingTemptGoal.canUse` share** | `5.39%` | **`0.18%`** | **−96.7%** |
+| **`SubLevelInclusiveLevelEntityGetter.get` share** | `8.12%` | **`6.65%`** | **−18.1%** |
+
+During the signed-off Run B session, `/cpopt status` recorded:
+- **Mechanism A**: `8,213,553` skips, `2,055,230` narrowed clothing scans, `0` full scans.
+- **Mechanism B**: `52,542,792` zero-allocation fast-path hits (`97.8%`), `1,165,633` safe sub-level fallthroughs.
+- **Stability & parity**: `0` cpopt/Mixin warnings or errors, `0` crashes, animal tempt reactivity verified within ≤ 0.5 s, Create Aeronautics contraptions and sub-levels stable.
+
+### Controlled Dedicated-Server A/B Benchmark (NeoForge `21.1.268`, JDK `25.0.2`, `6144 MB` G1GC)
 **Test setup**: Dedicated NeoForge `21.1.268` server loaded with `butchercraft-2.6.5`, `sable-2.0.7` (with bundled Veil `4.6.0` & Rapier), `create-6.0.10`, `create-aeronautics-bundled-1.3.3`, `lithium-0.15.4`, `spark-1.10.124`, and `cpopt-0.1.0` on an identical world snapshot containing **402 farm animals** (100 Cows, 100 Pigs, 100 Sheep, 100 Chickens in walled pens + 2 Cows on/near **1 active Sable physics sub-level**). Each session ran a **2-minute JIT warm-up** followed by **2× 60 s** `/spark profiler --thread * --timeout 60` captures.
 
 | Metric (2-capture average) | Baseline (`cpopt` toggles `false`) | Optimized (`cpopt` v0.1.0 enabled) | Delta |
@@ -96,6 +114,21 @@ During the 5-minute Optimized session, `/cpopt status` recorded:
 - [x] Active Sable sub-level parity: entities standing on/near an assembled Sable physics sub-level fall through to Sable untouched and are resolved accurately by entity selectors.
 - [x] Optional dependency resilience: verified clean server startup with `butchercraft` absent (Mechanism B active, single notice) and with `sable` absent (Mechanism A active, zero `NoClassDefFoundError`, single notice).
 - [x] Config-off baseline parity: disabling both toggles reproduces baseline behavior with zero skips/fast-path hits.
+- [x] Full ~170-mod Create+ pack A/B verification signed off (`xx67SGuV3y` / `naFG7RuwQj` vs. `QjLsYMUMfE` / `zzsdw34xIg`).
+
+---
+
+## Experimental Multi-Dimension Threading (Held)
+
+A planned Phase 2 mechanism (**Zero-Cost Adaptive Multi-Dimension Threading**, gated behind `enable_experimental_dim_threading = false`) underwent a bytecode concurrency safety audit across NeoForge `21.1.268`, Create `6.0.10` (and Catnip), Sable `2.0.7` (and Rapier), Create Aeronautics `1.3.3`, and the target ~170-mod stack, and is **explicitly held** to protect save integrity and zero-cost stability:
+
+- **Sable `2.0.7` (`SubLevelPhysicsSystem`)**: `ServerLevel.tick()` unconditionally executes `SubLevelPhysicsSystem.tick()` even in dimensions with zero sub-levels, writing two process-wide non-`ThreadLocal` static fields (`IN_PHYSICS_STEP` and `currentlySteppingSystem`). Concurrent dimension ticks race on both fields, risking `IllegalStateException` in `getCurrentlySteppingSystem()` or re-entrant native `Rapier3D.wakeUpObject()` calls during `Rapier3D.step()`.
+- **Catnip `WorldAttached<T>` (`WeakHashMap`)**: Used every tick across Create (`ContraptionHandler`, `CapabilityMinecartController`, `CouplingPhysics`, `LinkedControllerServerHandler`, `ControlsServerHandler`), Create Aeronautics (`BalloonMap.MAP`), and Simulated (`ServerLevelRopeManager`, `LaunchedPlungerServerHandler`). Because `WeakHashMap.get()` mutates internal buckets via `expungeStaleEntries()`, concurrent cross-dimension ticks are inherently unsafe.
+- **Create `6.0.10` Cross-Dimension Managers**: `TorquePropagator.networks` (`HashMap`), `GlobalLogisticsManager` (`HashMap` + `HashSet` + promise queues), `RedstoneLinkNetworkHandler.connections` (`IdentityHashMap` of unsynchronized maps/sets iterated across all dimensions), and `GlobalRailwayManager.tick()` (iterating cross-dimension trains and querying other `ServerLevel`s from Overworld's `LevelTickEvent.Post`) risk `ConcurrentModificationException` and silent logistics/train save corruption.
+- **Create Aeronautics `1.3.3`**: `LevititeCrystallizerManager` shares a single static `ArrayList` (`queuedTickers`) and unsynchronized `HashMap` (`tickers`) mutated on every dimension's `LevelTickEvent.Post`.
+- **NeoForge `21.1.268` & ~170-Mod `EventBus` Surface**: While `EventBus.post()` dispatch plumbing is thread-safe, `ServerChunkCache` (`mainThreadProcessor` blocking / `lastChunkPos[4]` / `ChunkMap`), `ServerScoreboard`, `DimensionDataStorage` (shared Overworld store), `Entity`/`ServerPlayer.changeDimension`, and ~170 mod tick listeners assume single-threaded server-tick serialization.
+
+Consequently, `v0.1.0` remains the stable release, and `enable_experimental_dim_threading = false` injects **zero** threading mixins, threads, or locks.
 
 ---
 
