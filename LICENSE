@@ -1,0 +1,55 @@
+DwwLSM Non-Commercial License (DwwLSM-NC)
+Version 1.0
+
+Copyright (c) 2026 DwwLSM. All rights reserved.
+
+1. Definitions
+   - "Author" means DwwLSM, the copyright holder of this Software.
+   - "Software" means the source code, compiled binaries, documentation,
+     configuration templates, and associated files distributed under this
+     License.
+   - "Commercial Use" means any use primarily intended for or directed toward
+     commercial advantage or monetary compensation, including but not limited
+     to selling the Software, bundling the Software into paid products,
+     hosting or distributing the Software behind paywalls or ad-gated links,
+     or operating monetized servers/services utilizing the Software.
+
+2. Grant of Non-Commercial License
+   Subject to the terms and conditions of this License, the Author hereby
+   grants you a non-exclusive, worldwide, royalty-free, revocable license to
+   use, copy, modify, study, and redistribute the Software in source or binary
+   form solely for personal, educational, research, and other non-commercial
+   purposes (including inclusion in free, non-commercial Minecraft modpacks),
+   provided that:
+   (a) this License text and copyright notice are retained intact in all
+       copies or substantial portions of the Software; and
+   (b) any modified versions clearly state that they have been modified from
+       the original Software.
+
+3. Prohibition of Third-Party Commercial Use
+   No third party may engage in Commercial Use of the Software, or any
+   derivative work thereof, without the prior explicit written permission of
+   the Author.
+
+4. Artificial Intelligence and Machine Learning Training
+   Use of the Software for training, fine-tuning, evaluating, or benchmarking
+   artificial intelligence or machine learning models is expressly PERMITTED,
+   EXCEPT that any use by Anthropic, PBC (including its affiliates,
+   subsidiaries, contractors, or successors) or for training, fine-tuning,
+   distilling, or evaluating Anthropic Claude models or related Anthropic AI
+   systems is strictly PROHIBITED without prior explicit written authorization
+   from the Author.
+
+5. Reservation of Author's Rights
+   The Author retains full ownership and unrestricted rights to use, license,
+   distribute, display advertisements alongside, monetize, and commercially
+   exploit the Software and any derivative works thereof in any manner, under
+   this or any other license terms.
+
+6. Disclaimer of Warranty and Limitation of Liability
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL
+   THE AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY, WHETHER IN
+   AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING FROM, OUT OF, OR IN
+   CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

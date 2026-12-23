@@ -1,0 +1,14 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "io.github.dwwlsm.cpopt.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "io.github.dwwlsm.cpopt.mixin.CpoptMixinPlugin",
+  "mixins": [
+    "butchercraft.LivingTemptGoalMixin",
+    "sable.SubLevelInclusiveLevelEntityGetterMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
