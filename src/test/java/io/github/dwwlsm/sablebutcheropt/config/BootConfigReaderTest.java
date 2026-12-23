@@ -1,4 +1,4 @@
-package io.github.dwwlsm.cpopt.config;
+package io.github.dwwlsm.sablebutcheropt.config;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -15,14 +15,14 @@ class BootConfigReaderTest {
 
     @Test
     void returnsDefaultWhenFileMissing(@TempDir Path tempDir) {
-        Path missing = tempDir.resolve("cpopt-common.toml");
+        Path missing = tempDir.resolve("sablebutcheropt-common.toml");
         assertFalse(BootConfigReader.readBoolean(missing, "enable_experimental_dim_threading", false));
         assertTrue(BootConfigReader.readBoolean(missing, "enable_experimental_dim_threading", true));
     }
 
     @Test
     void parsesBooleanIgnoringCommentsAndWhitespace(@TempDir Path tempDir) throws Exception {
-        Path cfg = tempDir.resolve("cpopt-common.toml");
+        Path cfg = tempDir.resolve("sablebutcheropt-common.toml");
         Files.writeString(cfg, String.join("\n",
                 "# Leading comment",
                 "# enable_experimental_dim_threading = true",

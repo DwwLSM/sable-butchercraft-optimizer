@@ -1,8 +1,8 @@
-package io.github.dwwlsm.cpopt.mixin;
+package io.github.dwwlsm.sablebutcheropt.mixin;
 
-import io.github.dwwlsm.cpopt.config.BootConfigReader;
-import io.github.dwwlsm.cpopt.config.CpoptConfig;
-import io.github.dwwlsm.cpopt.diagnostics.CpoptStats;
+import io.github.dwwlsm.sablebutcheropt.config.BootConfigReader;
+import io.github.dwwlsm.sablebutcheropt.config.SableButcherOptConfig;
+import io.github.dwwlsm.sablebutcheropt.diagnostics.SableButcherOptStats;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.fml.loading.LoadingModList;
 import org.objectweb.asm.tree.ClassNode;
@@ -18,11 +18,11 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Gates optional mod mixins ({@code butchercraft}, {@code sable}) and any boot-time-gated
- * experimental threading mixins without hard {@code .class} references to optional mods.
+ * Gates optional mod mixins ({@code butchercraft}, {@code sable}) and boot-time-gated
+ * flags without hard {@code .class} references to optional mods.
  */
-public final class CpoptMixinPlugin implements IMixinConfigPlugin {
-    private static final Logger LOGGER = LoggerFactory.getLogger("cpopt");
+public final class SableButcherOptMixinPlugin implements IMixinConfigPlugin {
+    private static final Logger LOGGER = LoggerFactory.getLogger("sablebutcheropt");
 
     private static final String MIXIN_BUTCHERCRAFT_TEMPT = "butchercraft.LivingTemptGoalMixin";
     private static final String MIXIN_SABLE_ENTITY_GETTER = "sable.SubLevelInclusiveLevelEntityGetterMixin";
@@ -38,18 +38,18 @@ public final class CpoptMixinPlugin implements IMixinConfigPlugin {
         this.sableLoaded = isModPresent("sable");
         this.experimentalDimThreadingEnabled = readExperimentalThreadingBootFlag();
 
-        CpoptStats.setButchercraftPresent(this.butchercraftLoaded);
-        CpoptStats.setSablePresent(this.sableLoaded);
-        CpoptStats.setDimThreadingBootFlag(this.experimentalDimThreadingEnabled);
+        SableButcherOptStats.setButchercraftPresent(this.butchercraftLoaded);
+        SableButcherOptStats.setSablePresent(this.sableLoaded);
+        SableButcherOptStats.setDimThreadingBootFlag(this.experimentalDimThreadingEnabled);
 
         if (!this.butchercraftLoaded) {
-            LOGGER.info("[cpopt] Optional mod 'butchercraft' not found; Mechanism A (LivingTemptGoal throttle) disabled gracefully.");
+            LOGGER.info("[sablebutcheropt] Optional mod 'butchercraft' not found; Mechanism A (LivingTemptGoal throttle) disabled gracefully.");
         }
         if (!this.sableLoaded) {
-            LOGGER.info("[cpopt] Optional mod 'sable' not found; Mechanism B (SubLevelInclusiveLevelEntityGetter fast path) disabled gracefully.");
+            LOGGER.info("[sablebutcheropt] Optional mod 'sable' not found; Mechanism B (SubLevelInclusiveLevelEntityGetter fast path) disabled gracefully.");
         }
         if (this.experimentalDimThreadingEnabled) {
-            LOGGER.info("[cpopt] Boot config flag enable_experimental_dim_threading=true detected (Phase 2 threading is not included in v0.1.0; zero threading mixins loaded).");
+            LOGGER.info("[sablebutcheropt] Boot config flag enable_experimental_dim_threading=true detected, but multi-dimension threading is held for this release line; zero threading mixins loaded.");
         }
     }
 
@@ -65,11 +65,11 @@ public final class CpoptMixinPlugin implements IMixinConfigPlugin {
                 return false;
             }
             if (!hasTargetBytecode(targetClassName)) {
-                LOGGER.warn("[cpopt] Mod 'butchercraft' is loaded, but target class {} was not found; skipping Mechanism A mixin.", targetClassName);
+                LOGGER.warn("[sablebutcheropt] Mod 'butchercraft' is loaded, but target class {} was not found; skipping Mechanism A mixin.", targetClassName);
                 return false;
             }
-            CpoptStats.markButchercraftMixinApplied();
-            LOGGER.info("[cpopt] Enabling Mechanism A mixin on {}", targetClassName);
+            SableButcherOptStats.markButchercraftMixinApplied();
+            LOGGER.info("[sablebutcheropt] Enabling Mechanism A mixin on {}", targetClassName);
             return true;
         }
 
@@ -78,17 +78,17 @@ public final class CpoptMixinPlugin implements IMixinConfigPlugin {
                 return false;
             }
             if (!hasTargetBytecode(targetClassName) || !hasTargetBytecode(SABLE_CONTAINER_CLASS)) {
-                LOGGER.warn("[cpopt] Mod 'sable' is loaded, but expected Sable 2.x classes ({} / {}) were not found; skipping Mechanism B mixin.",
+                LOGGER.warn("[sablebutcheropt] Mod 'sable' is loaded, but expected Sable 2.x classes ({} / {}) were not found; skipping Mechanism B mixin.",
                         targetClassName, SABLE_CONTAINER_CLASS);
                 return false;
             }
-            CpoptStats.markSableMixinApplied();
-            LOGGER.info("[cpopt] Enabling Mechanism B mixin on {}", targetClassName);
+            SableButcherOptStats.markSableMixinApplied();
+            LOGGER.info("[sablebutcheropt] Enabling Mechanism B mixin on {}", targetClassName);
             return true;
         }
 
         if (mixinClassName.contains(".threading.")) {
-            return this.experimentalDimThreadingEnabled;
+            return false;
         }
 
         return true;
@@ -116,7 +116,7 @@ public final class CpoptMixinPlugin implements IMixinConfigPlugin {
             LoadingModList modList = LoadingModList.get();
             return modList != null && modList.getModFileById(modId) != null;
         } catch (Throwable t) {
-            LOGGER.warn("[cpopt] Unable to query LoadingModList for '{}': {}", modId, t.toString());
+            LOGGER.warn("[sablebutcheropt] Unable to query LoadingModList for '{}': {}", modId, t.toString());
             return false;
         }
     }
@@ -132,10 +132,10 @@ public final class CpoptMixinPlugin implements IMixinConfigPlugin {
     private static boolean readExperimentalThreadingBootFlag() {
         Path configPath;
         try {
-            configPath = FMLPaths.CONFIGDIR.get().resolve(CpoptConfig.CONFIG_FILE_NAME);
+            configPath = FMLPaths.CONFIGDIR.get().resolve(SableButcherOptConfig.CONFIG_FILE_NAME);
         } catch (Throwable ignored) {
-            configPath = Paths.get("config", CpoptConfig.CONFIG_FILE_NAME);
+            configPath = Paths.get("config", SableButcherOptConfig.CONFIG_FILE_NAME);
         }
-        return BootConfigReader.readBoolean(configPath, CpoptConfig.KEY_EXPERIMENTAL_DIM_THREADING, false);
+        return BootConfigReader.readBoolean(configPath, SableButcherOptConfig.KEY_EXPERIMENTAL_DIM_THREADING, false);
     }
 }

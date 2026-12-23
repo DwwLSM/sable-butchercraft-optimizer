@@ -1,4 +1,4 @@
-package io.github.dwwlsm.cpopt.compat;
+package io.github.dwwlsm.sablebutcheropt.compat;
 
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.companion.math.BoundingBox3dc;

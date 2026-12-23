@@ -1,13 +1,13 @@
-package io.github.dwwlsm.cpopt.config;
+package io.github.dwwlsm.sablebutcheropt.config;
 
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
- * Common/server configuration backed by {@code config/cpopt-common.toml}.
+ * Common/server configuration backed by {@code config/sablebutcheropt-common.toml}.
  * Hot-path reads use cached volatile primitives updated on config load/reload.
  */
-public final class CpoptConfig {
-    public static final String CONFIG_FILE_NAME = "cpopt-common.toml";
+public final class SableButcherOptConfig {
+    public static final String CONFIG_FILE_NAME = "sablebutcheropt-common.toml";
     public static final String KEY_EXPERIMENTAL_DIM_THREADING = "enable_experimental_dim_threading";
 
     public static final ModConfigSpec SPEC;
@@ -50,8 +50,9 @@ public final class CpoptConfig {
 
         ENABLE_EXPERIMENTAL_DIM_THREADING = builder
                 .comment(
-                        "Boot-time gated (restart required). Experimental adaptive multi-dimension threading.",
-                        "When false (default), zero threading mixins are injected and zero worker threads or locks exist."
+                        "Boot-time gated (restart required). Multi-dimension threading is permanently HELD / unimplemented in this release line",
+                        "due to verified upstream concurrency hazards (Sable/Rapier3D static stepping state, Catnip WeakHashMap, Create cross-dim managers).",
+                        "Zero threading mixins, worker threads, or synchronization locks are injected."
                 )
                 .define(KEY_EXPERIMENTAL_DIM_THREADING, false);
 
@@ -62,7 +63,7 @@ public final class CpoptConfig {
         SPEC = builder.build();
     }
 
-    private CpoptConfig() {
+    private SableButcherOptConfig() {
     }
 
     public static void syncFromSpec() {

@@ -1,18 +1,18 @@
 modLoader="javafml"
 loaderVersion="${loader_version_range}"
 license="${mod_license}"
-issueTrackerURL="https://github.com/DwwLSM/create-plus-tick-optimizer/issues"
+issueTrackerURL="https://github.com/DwwLSM/sable-butchercraft-optimizer/issues"
 
 [[mods]]
 modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
-displayURL="https://github.com/DwwLSM/create-plus-tick-optimizer"
+displayURL="https://github.com/DwwLSM/sable-butchercraft-optimizer"
 authors="${mod_authors}"
 description='''${mod_description}'''
 
 [[mixins]]
-config="cpopt.mixins.json"
+config="${mod_id}.mixins.json"
 
 [[dependencies.${mod_id}]]
 modId="neoforge"

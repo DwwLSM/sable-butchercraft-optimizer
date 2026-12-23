@@ -1,4 +1,4 @@
-package io.github.dwwlsm.cpopt.config;
+package io.github.dwwlsm.sablebutcheropt.config;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;

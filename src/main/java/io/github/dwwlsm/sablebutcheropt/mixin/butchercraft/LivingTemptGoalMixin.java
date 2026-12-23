@@ -1,9 +1,9 @@
-package io.github.dwwlsm.cpopt.mixin.butchercraft;
+package io.github.dwwlsm.sablebutcheropt.mixin.butchercraft;
 
-import io.github.dwwlsm.cpopt.compat.SableFastPathBridge;
-import io.github.dwwlsm.cpopt.compat.TemptThrottleLogic;
-import io.github.dwwlsm.cpopt.config.CpoptConfig;
-import io.github.dwwlsm.cpopt.diagnostics.CpoptStats;
+import io.github.dwwlsm.sablebutcheropt.compat.SableFastPathBridge;
+import io.github.dwwlsm.sablebutcheropt.compat.TemptThrottleLogic;
+import io.github.dwwlsm.sablebutcheropt.config.SableButcherOptConfig;
+import io.github.dwwlsm.sablebutcheropt.diagnostics.SableButcherOptStats;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
@@ -31,13 +31,13 @@ import java.util.List;
 @Mixin(targets = "com.lance5057.butchercraft.entity.ai.LivingTemptGoal", remap = false)
 public abstract class LivingTemptGoalMixin {
     @Unique
-    private static final String CLOTHING_TEMPT_GOAL_NAME =
+    private static final String sablebutcheropt$CLOTHING_TEMPT_GOAL_NAME =
             "com.lance5057.butchercraft.entity.ai.ClothingTemptGoal";
 
     @Unique
-    private static volatile int cpopt$clothingClassState = 0; // 0=unresolved, 1=resolved, -1=absent
+    private static volatile int sablebutcheropt$clothingClassState = 0; // 0=unresolved, 1=resolved, -1=absent
     @Unique
-    private static Class<?> cpopt$clothingTemptGoalClass = null;
+    private static Class<?> sablebutcheropt$clothingTemptGoalClass = null;
 
     @Shadow
     @Final
@@ -56,21 +56,21 @@ public abstract class LivingTemptGoalMixin {
     private boolean isRunning;
 
     @Unique
-    private long cpopt$nextScanTick = TemptThrottleLogic.UNSCHEDULED;
+    private long sablebutcheropt$nextScanTick = TemptThrottleLogic.UNSCHEDULED;
 
     @Unique
-    private boolean cpopt$scanning = false;
+    private boolean sablebutcheropt$scanning = false;
 
     @Inject(method = "canUse()Z", at = @At("HEAD"), cancellable = true)
-    private void cpopt$throttleCanUse(CallbackInfoReturnable<Boolean> cir) {
-        this.cpopt$scanning = false;
-        if (!CpoptConfig.isButchercraftTemptThrottleEnabled()) {
+    private void sablebutcheropt$throttleCanUse(CallbackInfoReturnable<Boolean> cir) {
+        this.sablebutcheropt$scanning = false;
+        if (!SableButcherOptConfig.isButchercraftTemptThrottleEnabled()) {
             return;
         }
         // Preserve exact calmDown countdown, active running state, and canContinueToUse() target re-checks.
         if (this.calmDown > 0 || this.isRunning || this.entity != null) {
             if (this.calmDown > 0) {
-                this.cpopt$nextScanTick = TemptThrottleLogic.UNSCHEDULED;
+                this.sablebutcheropt$nextScanTick = TemptThrottleLogic.UNSCHEDULED;
             }
             return;
         }
@@ -84,10 +84,10 @@ public abstract class LivingTemptGoalMixin {
             return;
         }
 
-        int interval = CpoptConfig.getTemptScanIntervalTicks();
+        int interval = SableButcherOptConfig.getTemptScanIntervalTicks();
         long gameTime = level.getGameTime();
-        if (TemptThrottleLogic.shouldSkip(gameTime, this.cpopt$nextScanTick, interval)) {
-            CpoptStats.recordTemptSkip();
+        if (TemptThrottleLogic.shouldSkip(gameTime, this.sablebutcheropt$nextScanTick, interval)) {
+            SableButcherOptStats.recordTemptSkip();
             cir.setReturnValue(false);
             return;
         }
@@ -95,16 +95,16 @@ public abstract class LivingTemptGoalMixin {
         // Exact ClothingTemptGoal fast path: ClothingTemptGoal.shouldFollow only ever matches
         // Player or Monster entities, so scanning LivingEntity.class across crowded animal pens
         // wastes O(N^2) work iterating neighboring livestock.
-        if (cpopt$isExactClothingTemptGoal(this)) {
-            LivingEntity found = cpopt$findClothingTarget(level, mob, this.targetingConditions);
+        if (sablebutcheropt$isExactClothingTemptGoal(this)) {
+            LivingEntity found = sablebutcheropt$findClothingTarget(level, mob, this.targetingConditions);
             this.entity = found;
-            CpoptStats.recordTemptClothingFastScan();
+            SableButcherOptStats.recordTemptClothingFastScan();
             if (found != null) {
-                this.cpopt$nextScanTick = TemptThrottleLogic.UNSCHEDULED;
+                this.sablebutcheropt$nextScanTick = TemptThrottleLogic.UNSCHEDULED;
                 cir.setReturnValue(true);
             } else {
-                this.cpopt$nextScanTick = TemptThrottleLogic.computeNextScanTick(
-                        gameTime, this.cpopt$nextScanTick, mob.getId(), interval
+                this.sablebutcheropt$nextScanTick = TemptThrottleLogic.computeNextScanTick(
+                        gameTime, this.sablebutcheropt$nextScanTick, mob.getId(), interval
                 );
                 cir.setReturnValue(false);
             }
@@ -112,18 +112,18 @@ public abstract class LivingTemptGoalMixin {
         }
 
         // Generic LivingTemptGoal or third-party subclass: execute original method and schedule on negative result.
-        CpoptStats.recordTemptFullScan();
-        this.cpopt$scanning = true;
+        SableButcherOptStats.recordTemptFullScan();
+        this.sablebutcheropt$scanning = true;
     }
 
     @Inject(method = "canUse()Z", at = @At("RETURN"))
-    private void cpopt$afterCanUse(CallbackInfoReturnable<Boolean> cir) {
-        if (!this.cpopt$scanning) {
+    private void sablebutcheropt$afterCanUse(CallbackInfoReturnable<Boolean> cir) {
+        if (!this.sablebutcheropt$scanning) {
             return;
         }
-        this.cpopt$scanning = false;
+        this.sablebutcheropt$scanning = false;
         if (cir.getReturnValueZ()) {
-            this.cpopt$nextScanTick = TemptThrottleLogic.UNSCHEDULED;
+            this.sablebutcheropt$nextScanTick = TemptThrottleLogic.UNSCHEDULED;
             return;
         }
         PathfinderMob mob = this.mob;
@@ -134,44 +134,44 @@ public abstract class LivingTemptGoalMixin {
         if (level == null) {
             return;
         }
-        int interval = CpoptConfig.getTemptScanIntervalTicks();
-        this.cpopt$nextScanTick = TemptThrottleLogic.computeNextScanTick(
-                level.getGameTime(), this.cpopt$nextScanTick, mob.getId(), interval
+        int interval = SableButcherOptConfig.getTemptScanIntervalTicks();
+        this.sablebutcheropt$nextScanTick = TemptThrottleLogic.computeNextScanTick(
+                level.getGameTime(), this.sablebutcheropt$nextScanTick, mob.getId(), interval
         );
     }
 
     @Inject(method = "start()V", at = @At("TAIL"))
-    private void cpopt$onStart(CallbackInfo ci) {
-        this.cpopt$nextScanTick = TemptThrottleLogic.UNSCHEDULED;
-        this.cpopt$scanning = false;
+    private void sablebutcheropt$onStart(CallbackInfo ci) {
+        this.sablebutcheropt$nextScanTick = TemptThrottleLogic.UNSCHEDULED;
+        this.sablebutcheropt$scanning = false;
     }
 
     @Inject(method = "stop()V", at = @At("TAIL"))
-    private void cpopt$onStop(CallbackInfo ci) {
-        this.cpopt$nextScanTick = TemptThrottleLogic.UNSCHEDULED;
-        this.cpopt$scanning = false;
+    private void sablebutcheropt$onStop(CallbackInfo ci) {
+        this.sablebutcheropt$nextScanTick = TemptThrottleLogic.UNSCHEDULED;
+        this.sablebutcheropt$scanning = false;
     }
 
     @Unique
-    private static boolean cpopt$isExactClothingTemptGoal(Object self) {
-        int state = cpopt$clothingClassState;
+    private static boolean sablebutcheropt$isExactClothingTemptGoal(Object self) {
+        int state = sablebutcheropt$clothingClassState;
         if (state == 0) {
             try {
-                cpopt$clothingTemptGoalClass = Class.forName(
-                        CLOTHING_TEMPT_GOAL_NAME, false, self.getClass().getClassLoader()
+                sablebutcheropt$clothingTemptGoalClass = Class.forName(
+                        sablebutcheropt$CLOTHING_TEMPT_GOAL_NAME, false, self.getClass().getClassLoader()
                 );
-                cpopt$clothingClassState = 1;
+                sablebutcheropt$clothingClassState = 1;
                 state = 1;
             } catch (ClassNotFoundException ignored) {
-                cpopt$clothingClassState = -1;
+                sablebutcheropt$clothingClassState = -1;
                 return false;
             }
         }
-        return state == 1 && self.getClass() == cpopt$clothingTemptGoalClass;
+        return state == 1 && self.getClass() == sablebutcheropt$clothingTemptGoalClass;
     }
 
     @Unique
-    private static LivingEntity cpopt$findClothingTarget(
+    private static LivingEntity sablebutcheropt$findClothingTarget(
             Level level,
             PathfinderMob mob,
             TargetingConditions conditions
@@ -184,7 +184,7 @@ public abstract class LivingTemptGoalMixin {
         // 1. Evaluate Players: zero-allocation level.players() loop unless Sable sub-levels touch searchBox.
         Player bestPlayer = null;
         double bestPlayerDistSqr = -1.0d;
-        boolean useSubLevelSafePlayerQuery = CpoptStats.isSableMixinApplied()
+        boolean useSubLevelSafePlayerQuery = SableButcherOptStats.isSableMixinApplied()
                 && SableFastPathBridge.mightTouchSubLevel(level, searchBox);
         if (useSubLevelSafePlayerQuery) {
             bestPlayer = level.getNearestEntity(Player.class, conditions, mob, x, y, z, searchBox);

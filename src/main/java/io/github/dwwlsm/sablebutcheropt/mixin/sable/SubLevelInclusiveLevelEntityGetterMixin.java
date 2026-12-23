@@ -1,8 +1,8 @@
-package io.github.dwwlsm.cpopt.mixin.sable;
+package io.github.dwwlsm.sablebutcheropt.mixin.sable;
 
-import io.github.dwwlsm.cpopt.compat.SableFastPathBridge;
-import io.github.dwwlsm.cpopt.config.CpoptConfig;
-import io.github.dwwlsm.cpopt.diagnostics.CpoptStats;
+import io.github.dwwlsm.sablebutcheropt.compat.SableFastPathBridge;
+import io.github.dwwlsm.sablebutcheropt.config.SableButcherOptConfig;
+import io.github.dwwlsm.sablebutcheropt.diagnostics.SableButcherOptStats;
 import net.minecraft.util.AbortableIterationConsumer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.entity.EntityAccess;
@@ -40,17 +40,17 @@ public abstract class SubLevelInclusiveLevelEntityGetterMixin<T extends EntityAc
             at = @At("HEAD"),
             cancellable = true
     )
-    private void cpopt$fastGetConsumer(AABB aabb, Consumer<T> consumer, CallbackInfo ci) {
-        if (!CpoptConfig.isSableEntityGetterFastpathEnabled()) {
+    private void sablebutcheropt$fastGetConsumer(AABB aabb, Consumer<T> consumer, CallbackInfo ci) {
+        if (!SableButcherOptConfig.isSableEntityGetterFastpathEnabled()) {
             return;
         }
         int bypass = SableFastPathBridge.checkBypass(this.level, aabb);
         if (bypass != SableFastPathBridge.FALLTHROUGH) {
-            CpoptStats.recordSableFastPathHit(bypass == SableFastPathBridge.BYPASS_EMPTY);
+            SableButcherOptStats.recordSableFastPathHit(bypass == SableFastPathBridge.BYPASS_EMPTY);
             this.delegate.get(aabb, consumer);
             ci.cancel();
         } else {
-            CpoptStats.recordSableFallthrough();
+            SableButcherOptStats.recordSableFallthrough();
         }
     }
 
@@ -59,22 +59,22 @@ public abstract class SubLevelInclusiveLevelEntityGetterMixin<T extends EntityAc
             at = @At("HEAD"),
             cancellable = true
     )
-    private <U extends T> void cpopt$fastGetTyped(
+    private <U extends T> void sablebutcheropt$fastGetTyped(
             EntityTypeTest<T, U> filter,
             AABB aabb,
             AbortableIterationConsumer<U> consumer,
             CallbackInfo ci
     ) {
-        if (!CpoptConfig.isSableEntityGetterFastpathEnabled()) {
+        if (!SableButcherOptConfig.isSableEntityGetterFastpathEnabled()) {
             return;
         }
         int bypass = SableFastPathBridge.checkBypass(this.level, aabb);
         if (bypass != SableFastPathBridge.FALLTHROUGH) {
-            CpoptStats.recordSableFastPathHit(bypass == SableFastPathBridge.BYPASS_EMPTY);
+            SableButcherOptStats.recordSableFastPathHit(bypass == SableFastPathBridge.BYPASS_EMPTY);
             this.delegate.get(filter, aabb, consumer);
             ci.cancel();
         } else {
-            CpoptStats.recordSableFallthrough();
+            SableButcherOptStats.recordSableFallthrough();
         }
     }
 }

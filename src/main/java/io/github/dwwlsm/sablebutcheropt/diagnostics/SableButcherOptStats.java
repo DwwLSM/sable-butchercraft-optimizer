@@ -1,11 +1,11 @@
-package io.github.dwwlsm.cpopt.diagnostics;
+package io.github.dwwlsm.sablebutcheropt.diagnostics;
 
 import java.util.concurrent.atomic.LongAdder;
 
 /**
- * Lock-free runtime diagnostic counters and mixin activation status for {@code /cpopt status}.
+ * Lock-free runtime diagnostic counters and mixin activation status for {@code /sablebutcheropt status}.
  */
-public final class CpoptStats {
+public final class SableButcherOptStats {
     private static final LongAdder TEMPT_SKIPS = new LongAdder();
     private static final LongAdder TEMPT_FULL_SCANS = new LongAdder();
     private static final LongAdder TEMPT_CLOTHING_FAST_SCANS = new LongAdder();
@@ -24,7 +24,7 @@ public final class CpoptStats {
     private static volatile boolean dimThreadingBootFlag = false;
     private static volatile boolean dimThreadingMixinApplied = false;
 
-    private CpoptStats() {
+    private SableButcherOptStats() {
     }
 
     public static void recordTemptSkip() {

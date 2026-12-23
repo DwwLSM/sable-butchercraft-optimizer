@@ -1,4 +1,4 @@
-package io.github.dwwlsm.cpopt.compat;
+package io.github.dwwlsm.sablebutcheropt.compat;
 
 import org.junit.jupiter.api.Test;
 

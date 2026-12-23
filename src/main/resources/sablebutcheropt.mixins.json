@@ -1,9 +1,9 @@
 {
   "required": false,
   "minVersion": "0.8",
-  "package": "io.github.dwwlsm.cpopt.mixin",
+  "package": "io.github.dwwlsm.sablebutcheropt.mixin",
   "compatibilityLevel": "JAVA_21",
-  "plugin": "io.github.dwwlsm.cpopt.mixin.CpoptMixinPlugin",
+  "plugin": "io.github.dwwlsm.sablebutcheropt.mixin.SableButcherOptMixinPlugin",
   "mixins": [
     "butchercraft.LivingTemptGoalMixin",
     "sable.SubLevelInclusiveLevelEntityGetterMixin"

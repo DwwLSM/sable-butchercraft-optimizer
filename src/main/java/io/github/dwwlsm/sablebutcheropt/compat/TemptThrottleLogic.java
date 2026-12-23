@@ -1,4 +1,4 @@
-package io.github.dwwlsm.cpopt.compat;
+package io.github.dwwlsm.sablebutcheropt.compat;
 
 /**
  * Pure scheduling logic for entity-ID-staggered negative scan throttling.

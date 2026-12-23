@@ -1,8 +1,8 @@
-package io.github.dwwlsm.cpopt.diagnostics;
+package io.github.dwwlsm.sablebutcheropt.diagnostics;
 
 import com.mojang.brigadier.CommandDispatcher;
-import io.github.dwwlsm.cpopt.CpoptMod;
-import io.github.dwwlsm.cpopt.config.CpoptConfig;
+import io.github.dwwlsm.sablebutcheropt.SableButcherOptMod;
+import io.github.dwwlsm.sablebutcheropt.config.SableButcherOptConfig;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -10,15 +10,15 @@ import net.minecraft.network.chat.Component;
 import java.util.Locale;
 
 /**
- * Registers {@code /cpopt status} and {@code /cpopt reset}.
+ * Registers {@code /sablebutcheropt status} and {@code /sablebutcheropt reset}.
  */
-public final class CpoptCommand {
-    private CpoptCommand() {
+public final class SableButcherOptCommand {
+    private SableButcherOptCommand() {
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
-                Commands.literal("cpopt")
+                Commands.literal("sablebutcheropt")
                         .then(Commands.literal("status")
                                 .executes(ctx -> sendStatus(ctx.getSource())))
                         .then(Commands.literal("reset")
@@ -28,47 +28,47 @@ public final class CpoptCommand {
     }
 
     private static int sendStatus(CommandSourceStack source) {
-        long temptSkips = CpoptStats.getTemptSkips();
-        long temptClothing = CpoptStats.getTemptClothingFastScans();
-        long temptFull = CpoptStats.getTemptFullScans();
+        long temptSkips = SableButcherOptStats.getTemptSkips();
+        long temptClothing = SableButcherOptStats.getTemptClothingFastScans();
+        long temptFull = SableButcherOptStats.getTemptFullScans();
         long temptTotal = temptSkips + temptClothing + temptFull;
         double temptSkipPct = temptTotal > 0 ? (temptSkips * 100.0d) / temptTotal : 0.0d;
 
-        long sableEmpty = CpoptStats.getSableFastPathEmptyHits();
-        long sableNonInt = CpoptStats.getSableFastPathNonIntersectingHits();
-        long sableFall = CpoptStats.getSableFallthroughs();
+        long sableEmpty = SableButcherOptStats.getSableFastPathEmptyHits();
+        long sableNonInt = SableButcherOptStats.getSableFastPathNonIntersectingHits();
+        long sableFall = SableButcherOptStats.getSableFallthroughs();
         long sableHits = sableEmpty + sableNonInt;
         long sableTotal = sableHits + sableFall;
         double sableHitPct = sableTotal > 0 ? (sableHits * 100.0d) / sableTotal : 0.0d;
 
         String msg = String.format(
                 Locale.ROOT,
-                "[cpopt %s] Status:\n"
+                "[sablebutcheropt %s] Status:\n"
                         + "  Mechanism A (Butchercraft LivingTemptGoal): config=%s, mixin=%s (mod=%s), interval=%d ticks\n"
                         + "    skips=%d (%.1f%%), clothingFastScans=%d, fullScans=%d\n"
                         + "  Mechanism B (Sable EntityGetter FastPath): config=%s, mixin=%s (mod=%s)%s\n"
                         + "    fastPathHits=%d (%.1f%%: empty=%d, nonIntersecting=%d), fallthroughs=%d\n"
-                        + "  Mechanism C (Experimental Dim Threading): config=%s, bootActive=%s (zero threading mixins loaded)",
-                CpoptMod.VERSION,
-                CpoptConfig.isButchercraftTemptThrottleEnabled(),
-                CpoptStats.isButchercraftMixinApplied(),
-                CpoptStats.isButchercraftPresent(),
-                CpoptConfig.getTemptScanIntervalTicks(),
+                        + "  Mechanism C (Multi-Dimension Threading): held (config=%s, bootActive=%s; zero threading mixins loaded)",
+                SableButcherOptMod.VERSION,
+                SableButcherOptConfig.isButchercraftTemptThrottleEnabled(),
+                SableButcherOptStats.isButchercraftMixinApplied(),
+                SableButcherOptStats.isButchercraftPresent(),
+                SableButcherOptConfig.getTemptScanIntervalTicks(),
                 temptSkips,
                 temptSkipPct,
                 temptClothing,
                 temptFull,
-                CpoptConfig.isSableEntityGetterFastpathEnabled(),
-                CpoptStats.isSableMixinApplied(),
-                CpoptStats.isSablePresent(),
-                CpoptStats.isSableRuntimeDisabled() ? " [FALLBACK DISABLED]" : "",
+                SableButcherOptConfig.isSableEntityGetterFastpathEnabled(),
+                SableButcherOptStats.isSableMixinApplied(),
+                SableButcherOptStats.isSablePresent(),
+                SableButcherOptStats.isSableRuntimeDisabled() ? " [FALLBACK DISABLED]" : "",
                 sableHits,
                 sableHitPct,
                 sableEmpty,
                 sableNonInt,
                 sableFall,
-                CpoptConfig.isExperimentalDimThreadingConfigured(),
-                CpoptStats.isDimThreadingMixinApplied()
+                SableButcherOptConfig.isExperimentalDimThreadingConfigured(),
+                SableButcherOptStats.isDimThreadingMixinApplied()
         );
 
         source.sendSuccess(() -> Component.literal(msg), false);
@@ -76,8 +76,8 @@ public final class CpoptCommand {
     }
 
     private static int resetCounters(CommandSourceStack source) {
-        CpoptStats.resetCounters();
-        source.sendSuccess(() -> Component.literal("[cpopt] Diagnostic counters reset."), false);
+        SableButcherOptStats.resetCounters();
+        source.sendSuccess(() -> Component.literal("[sablebutcheropt] Diagnostic counters reset."), false);
         return 1;
     }
 }

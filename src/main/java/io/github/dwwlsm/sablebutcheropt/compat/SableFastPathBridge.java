@@ -1,9 +1,9 @@
-package io.github.dwwlsm.cpopt.compat;
+package io.github.dwwlsm.sablebutcheropt.compat;
 
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.companion.math.BoundingBox3dc;
 import dev.ryanhcode.sable.sublevel.SubLevel;
-import io.github.dwwlsm.cpopt.diagnostics.CpoptStats;
+import io.github.dwwlsm.sablebutcheropt.diagnostics.SableButcherOptStats;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -20,7 +20,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * Sable's {@code SubLevelInclusiveLevelEntityGetter} transform/allocation path.</p>
  */
 public final class SableFastPathBridge {
-    private static final Logger LOGGER = LoggerFactory.getLogger("cpopt");
+    private static final Logger LOGGER = LoggerFactory.getLogger("sablebutcheropt");
 
     public static final int FALLTHROUGH = 0;
     public static final int BYPASS_EMPTY = 1;
@@ -100,10 +100,10 @@ public final class SableFastPathBridge {
 
     private static void tripCircuitBreaker(Throwable t) {
         disabledDueToError = true;
-        CpoptStats.markSableRuntimeDisabled();
+        SableButcherOptStats.markSableRuntimeDisabled();
         if (LOGGED_FAILURE.compareAndSet(false, true)) {
             LOGGER.warn(
-                    "[cpopt] Disabling Sable entity-getter fast path due to unexpected Sable API mismatch; falling back safely to Sable original implementation.",
+                    "[sablebutcheropt] Disabling Sable entity-getter fast path due to unexpected Sable API mismatch; falling back safely to Sable original implementation.",
                     t
             );
         }
